@@ -1,0 +1,81 @@
+1  ip a
+2  sudo nmcli con mod "ASUS"     ipv4.method manual     ipv4.addresses 192.168.1.100/24     ipv4.gateway 192.168.1.1     ipv4.dns "8.8.8.8"
+3 nmcli con up "ASUS"
+4 ip a
+5 sudo hostnamectl set-hostname mephi-2026.domain.local
+6 hostnamectl
+7 ip route
+8 ping -c 4 8.8.8.8 > /tmp/network_check.txt
+9 ping -c 4 192.168.1.1 >> /tmp/network_check.txt
+
+10 sudo dnf update
+11 sudo dnf install nginx
+12 rpm -q nginx
+13 sudo dnf install tcpdump
+14 rpm -q tcpdump
+15 sudo dnf install libcap-ng-utils
+16 rpm -q libcap-ng-utils
+17 cd /tmp
+18 sudo dnf download tcpdump
+19 ls
+20 sudo rpm -ivh tcpdump-4.99.6-2.fc43.x86_64.rpm
+21 cd ~
+
+22 lsblk
+23 sudo parted /dev/sdb --script mklabel gpt
+24 sudo parted /dev/sdb --script mkpart primary 0% 100%
+25 sudo mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+26 sudo mkdir -p /data/mephi-web
+27 sudo sh -c 'echo "LABEL=MEPHI_DATA /data/mephi-web ext4 defaults,nofail 0 0" >> /etc/fstab'
+28 sudo mount -L MEPHI_DATA /data/mephi-web
+29 sudo systemctl daemon-reload
+30 blkid /dev/sdb1
+31 cp /etc/fstab ~/fstab.txt
+32 sudo systemctl start nginx
+33 sudo systemctl enable nginx
+34 systemctl status nginx
+35 sudo vi /etc/nginx/nginx.conf
+36 sudo nginx -t
+37 sudo systemctl reload nginx
+38 journalctl -u nginx --since "5 minutes ago" > ~/nginx_recent_logs.txt
+39 cat nginx_recent_logs.txt
+
+40 sudo useradd -m mephi-admin
+41 sudo passwd mephi-admin
+42 sudo groupadd mephi-devs
+43 sudo usermod -a -G mephi-devs mephi-admin
+44 id mephi-admin
+45 sudo chown -R mephi-admin:mephi-devs /data/mephi-web
+46 sudo chmod 2775 /data/mephi-web
+47 id mephi-admin > ~/users_groups.txt
+48 getent group mephi-devs >> ~/users_groups.txt
+49 sudo sestatus
+50 getenforce > ~/selinux_status.txt
+51 sudo semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+52 sudo restorecon -R /data/mephi-web
+53 ls -Z /data/mephi-web
+54 ls -Zd /data/mephi-web > ~/file_contexts.txt
+55 sudo chmod 0755 /usr/sbin/tcpdump
+56 ls -l /usr/sbin/tcpdump
+57 sudo setcap cap_net_raw,cap_net_admin+ep /usr/sbin/tcpdump
+58 sudo -u mephi-admin tcpdump --help
+59 getcap /usr/sbin/tcpdump > ~/tcpdump_capabilities.txt
+
+60 su - mephi-admin
+61 echo "Hello from Student: M255976" > /data/mephi-web/index.html
+62 cat /data/mephi-web/index.html
+63 curl http://localhost
+64 curl http://192.168.1.100
+65 exit 
+66 curl -s http://192.168.1.100 > ~/curl_output.txt 
+
+
+
+
+
+
+
+
+
+
+
